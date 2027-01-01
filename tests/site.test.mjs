@@ -74,3 +74,29 @@ test('deployment requires an explicit manual choice and cannot change the domain
   assert.match(workflow, /deploy:\s*#[^\n]*\n\s*if: github.event_name == 'workflow_dispatch' && inputs.publish == true && github.ref == 'refs\/heads\/main'/);
   assert.ok(!existsSync('public/CNAME') && !existsSync('dist/CNAME'), 'no custom-domain switch');
 });
+
+test('training offers preserve existing services and link to their approved Upwork listings', () => {
+  const services = read('dist/services/index.html');
+  const home = read('dist/index.html');
+  for (const id of ['dashboards', 'automation', 'measurement', 'training']) {
+    assert.ok(services.includes(`id="${id}"`), `existing or new service section: ${id}`);
+  }
+  assert.match(home, /href="\/services\/#training"/);
+  const offers = [
+    ['tableau-coaching', '2138873689947823077', '$75 / 60 minutes · $140 / 120 minutes'],
+    ['sql-coaching', '2138876934053223397', '$75 / 60 minutes · $140 / 120 minutes'],
+    ['tableau-team-training', '2138877352121106649', '$150 / 60 minutes · up to 8 participants'],
+    ['tableau-onboarding', '2138877809591893665', '$175 / assessment'],
+  ];
+  for (const [id, catalogId, price] of offers) {
+    const card = (services.match(/<article\b[^>]*>[\s\S]*?<\/article>/g) || []).find((html) => html.includes(`id="${id}"`));
+    assert.ok(card, `service card: ${id}`);
+    assert.ok(card.includes(price), `price matches approved Upwork offer: ${id}`);
+    assert.ok(card.includes(`src="/images/services/${id}.png"`), `cover image: ${id}`);
+    assert.match(card, new RegExp(`href="https://www\\.upwork\\.com/services/product/[^"]+-${catalogId}"`));
+  }
+  assert.match(services, /implementation quoted separately/i);
+  assert.match(services, /\$30, 30-minute BI discovery call/);
+  assert.match(services, /href="https:\/\/www\.upwork\.com\/services\/consultation\/development-it-steven-1642357783824691200"/);
+  assert.doesNotMatch(services, /upwork\.com\/nx\/project-dashboard/, 'public site must not link to private editing pages');
+});
