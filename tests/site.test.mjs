@@ -96,7 +96,21 @@ test('training offers preserve existing services and link to their approved Upwo
     assert.match(card, new RegExp(`href="https://www\\.upwork\\.com/services/product/[^"]+-${catalogId}"`));
   }
   assert.match(services, /implementation quoted separately/i);
-  assert.match(services, /\$30, 30-minute BI discovery call/);
-  assert.match(services, /href="https:\/\/www\.upwork\.com\/services\/consultation\/development-it-steven-1642357783824691200"/);
+  assert.match(services, /free 15-minute discovery call/);
+  assert.match(services, /href="\/contact\/#discovery"/);
+  assert.doesNotMatch(services, /upwork\.com\/services\/consultation\//);
+
   assert.doesNotMatch(services, /upwork\.com\/nx\/project-dashboard/, 'public site must not link to private editing pages');
+});
+
+test('website discovery is a free 15-minute Cal.com booking with a direct fallback', () => {
+  const contact = read('dist/contact/index.html');
+  assert.match(contact, /id="discovery"/);
+  assert.match(contact, /free 15-minute video call/);
+  assert.match(contact, /href="https:\/\/cal\.com\/sjenkins\/data-savvy-solutions-discovery-call"/);
+  assert.match(contact, /id="my-cal-inline-data-savvy-solutions-discovery-call"/);
+  assert.match(contact, /https:\/\/app\.cal\.com\/embed\/embed\.js/);
+  assert.match(contact, /calLink:"sjenkins\/data-savvy-solutions-discovery-call"/);
+  assert.match(contact, /Cal.config.forwardQueryParams = false/);
+  assert.doesNotMatch(read('dist/index.html'), /app\.cal\.com\/embed\/embed\.js/);
 });
